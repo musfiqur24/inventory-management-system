@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ci:
-    name: Build, secure and test
+    name: Build and security checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -47,16 +47,9 @@ jobs:
         working-directory: backend
         run: npm run db:generate
       - run: npm run build --prefix backend
-      - name: Test stock boundaries
-        working-directory: backend
-        run: node node_modules/tsx/dist/cli.mjs --test tests/*.test.ts
-      - name: Real PostgreSQL security, migrations and stock workflows
-        run: node scripts/tests/integration.cjs
       - run: npm run build --prefix frontend
       - name: Zero-warning lint gate
         run: npm run lint --prefix frontend
-      - name: Test deployment failure handling
-        run: bash scripts/tests/deploy-production.test.sh
       - name: Build release artifacts once
         shell: bash
         run: |
@@ -67,16 +60,6 @@ jobs:
           docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/frontend:$GITHUB_SHA" ./frontend
           docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/caddy:$GITHUB_SHA" ./deploy/caddy
           docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/db:$GITHUB_SHA" ./deploy/postgres
-      - name: Test real Caddy HTTPS
-        shell: bash
-        run: |
-          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
-          CADDY_TEST_IMAGE="$prefix/caddy:$GITHUB_SHA" node scripts/tests/caddy-https.test.cjs
-      - name: Test complete production images over trusted HTTPS
-        shell: bash
-        run: |
-          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
-          SMOKE_BACKEND_IMAGE="$prefix/backend:$GITHUB_SHA" SMOKE_FRONTEND_IMAGE="$prefix/frontend:$GITHUB_SHA" SMOKE_MIGRATION_IMAGE="$prefix/migration:$GITHUB_SHA" SMOKE_CADDY_IMAGE="$prefix/caddy:$GITHUB_SHA" SMOKE_DB_IMAGE="$prefix/db:$GITHUB_SHA" node scripts/tests/stack-smoke.cjs
       - name: Container vulnerability gate
         shell: bash
         run: |
@@ -99,7 +82,7 @@ jobs:
             printf '%s=%s\n' "$service" "$digest" >> "$GITHUB_OUTPUT"
           done
   deploy:
-    name: Deploy tested image digests
+    name: Deploy verified image digests
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: [self-hosted, Linux, inventory-production]

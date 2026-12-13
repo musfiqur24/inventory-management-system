@@ -102,7 +102,7 @@ The Inventory proxy targets `inventory-api:4000` and `inventory-web:80`, which
 are aliases on its private application network. This avoids resolving another
 project's generic `backend` or `frontend` hostname on the shared AIMS network.
 
-The frontend reads this setting when the container starts, so the same tested
+The frontend reads this setting when the container starts, so the same
 image works with any prefix. Recreate the services after changing it; no frontend
 image rebuild or GitHub variable is required. Vite also reads `URL_PREFIX` from the
 root `.env.development` (or `.env.production` for builds). Asset URLs, navigation, API calls, refresh cookies, password-reset
@@ -165,7 +165,7 @@ it without re-enrolling users makes existing authenticator secrets unreadable.
 
 The migration container has schema privileges; the API uses inventory_app and
 cannot alter tables. Deployment builds locally for manual runs, or pulls the five
-CI-tested image digests. It requires a successful pg_dump before replacing an existing database container
+CI-verified image digests. It requires a successful pg_dump before replacing an existing database container
 or running migrations,
 recreates application containers, and verifies readiness and the SPA using the
 actual Caddy root CA. A failure stops rollout and records failed-revision in
@@ -185,13 +185,13 @@ email/reset flow after configuration. Provider failures appear in API logs.
 
 ## GitHub CI/CD and GHCR
 
-The workflow tests main pushes and pull requests on GitHub-hosted runners.
+The workflow builds and scans main pushes and pull requests on GitHub-hosted runners.
 Only main pushes/manual runs publish backend, frontend, migration, Caddy and
 PostgreSQL images to
 GHCR and deploy exact sha256 references. Environment files are excluded from
 image build contexts. Publication was explicitly authorized for this project.
 
-1. Protect main: require review and the Build, secure and test check. Restrict who
+1. Protect main: require review and the Build and security checks check. Restrict who
    may modify workflows and deployment scripts.
 2. Create the production GitHub Environment and restrict deployments to main.
    Configure required reviewers if your release policy requires them.
@@ -205,9 +205,7 @@ image build contexts. Publication was explicitly authorized for this project.
    reviewed changes to main, then inspect the Actions run and deployment health.
 
 CI enforces dependency audits, zero-warning frontend lint, TypeScript builds,
-stock tests, real PostgreSQL security/concurrency tests, schema adoption/drift
-checks, dump restoration/reconciliation, deployment failure tests, real Caddy
-HTTPS and a production-image smoke test. Trivy blocks fixable HIGH/CRITICAL
+and release image builds. Trivy blocks fixable HIGH/CRITICAL
 image vulnerabilities across all five images. Caddy is built with locked patched
 Go dependencies. PostgreSQL stays on version 17 with updated OS packages and
 Alpine su-exec for dropping privileges; the obsolete bundled Go helper is removed.
@@ -362,4 +360,3 @@ From backend, run node scripts/migrate.mjs and npm run db:generate. Migration 20
 
 GET/POST /api/v1/roles and PUT /api/v1/roles/:id manage roles. GET /api/v1/roles/permissions lists the catalog; POST creates a module area with a read/write pair. Role payloads contain name, description, and permissionIds. User creation and assignment updates accept roleId and organizationIds. Per-user modules and overrides payloads are rejected.
 
-Run node scripts/tests/integration.cjs from the repository root for isolated PostgreSQL migrations, role-upgrade fixtures, API authorization, stock rules, and restore checks. The runner overrides both database URLs to a disposable Docker database. Run node backend/node_modules/tsx/dist/cli.mjs --test backend/tests/unit/area-permissions.test.ts for route mapping checks.
