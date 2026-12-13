@@ -61,11 +61,12 @@ jobs:
         shell: bash
         run: |
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/backend:$GITHUB_SHA" ./backend
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --target migration -t "$prefix/migration:$GITHUB_SHA" ./backend
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/frontend:$GITHUB_SHA" ./frontend
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/caddy:$GITHUB_SHA" ./deploy/caddy
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/db:$GITHUB_SHA" ./deploy/postgres
+          # Re-run OS package upgrades even when a build layer is cached.
+          docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/backend:$GITHUB_SHA" ./backend
+          docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --target migration -t "$prefix/migration:$GITHUB_SHA" ./backend
+          docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/frontend:$GITHUB_SHA" ./frontend
+          docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/caddy:$GITHUB_SHA" ./deploy/caddy
+          docker build --pull --no-cache --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "$prefix/db:$GITHUB_SHA" ./deploy/postgres
       - name: Test real Caddy HTTPS
         shell: bash
         run: |
