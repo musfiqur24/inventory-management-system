@@ -12,7 +12,7 @@ https://{$SERVER_IP} {
 	# A glob permits isolated CI checks without the external route file.
 	import /etc/caddy/aims/*.caddy
 
-	@prefixRedirect expression `"{$URL_PREFIX}" != "" && ({http.request.uri.path} == "/" || {http.request.uri.path} == "{$URL_PREFIX}")`
+	@prefixRedirect expression `"{$URL_PREFIX}" != "" && {http.request.uri.path} == "{$URL_PREFIX}"`
 	redir @prefixRedirect {$URL_PREFIX}/ 308
 
 	handle_path {$URL_PREFIX}/api/* {

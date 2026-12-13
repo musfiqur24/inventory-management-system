@@ -97,6 +97,9 @@ serves the app at `/`; a nonempty value must begin with `/` and have no trailing
 slash. For example, `URL_PREFIX=/feedtrack` serves
 `https://10.10.252.50/feedtrack/`. Caddy continues importing the external AIMS
 routes from `/etc/aims/proxy/*.caddy`.
+When a prefix is configured, the bare server URL `/` returns 404 instead of
+redirecting to the application. The prefix without its trailing slash still
+redirects to the application URL with a trailing slash.
 
 The Inventory proxy targets `inventory-api:4000` and `inventory-web:80`, which
 are aliases on its private application network. This avoids resolving another
