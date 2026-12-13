@@ -50,7 +50,7 @@ export function SupplierChallansPage(){
  const remove=async()=>{if(!deleting)return;setActing(deleting.id);try{await api(`/deliveries/${deleting.id}`,{method:"DELETE"});setDeleting(null);await load()}catch(e){appToast.error(e instanceof Error?e.message:"Unable to delete.")}finally{setActing("")}};
  const preview=async(d:Delivery)=>{try{const r=await api<{data:{name:string;mime:string;contentBase64:string}}>(`/deliveries/${d.id}/attachment`),bytes=atob(r.data.contentBase64),array=new Uint8Array(bytes.length);for(let i=0;i<bytes.length;i++)array[i]=bytes.charCodeAt(i);const url=URL.createObjectURL(new Blob([array],{type:r.data.mime}));window.open(url,"_blank","noopener,noreferrer");window.setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){appToast.error(e instanceof Error?e.message:"Unable to preview attachment.")}};
  const print=(d:Delivery)=>{
-  const logo=new URL("/Inventory_Logo.png",window.location.origin).href;
+  const logo=new URL(`${import.meta.env.BASE_URL}Inventory_Logo.png`,window.location.origin).href;
   const amount=d.lines.reduce((sum,line)=>sum+Number(line.declaredQty)*Number(line.unitPrice||0),0);
   const quantity=d.lines.reduce((sum,line)=>sum+Number(line.declaredQty||0),0);
   const status=d.status.replaceAll("_"," ");

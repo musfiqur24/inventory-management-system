@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from a systemd user timer; backup.env supplies encryption recipient/remote.
+# Run from a systemd user timer; .env.production supplies encryption recipient/remote.
 set -Eeuo pipefail
 umask 077
 state_dir="${PRODUCTION_STATE_DIR:-$HOME/.local/state/inventory-deploy}"

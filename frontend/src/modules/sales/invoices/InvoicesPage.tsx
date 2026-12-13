@@ -30,7 +30,7 @@ export function InvoicesPage() {
 
   const printInvoice = (invoice: SalesInvoice) => {
     const number = invoiceNumber(invoice);
-    const logo = new URL("/Inventory_Logo.png", window.location.origin).href;
+    const logo = new URL(`${import.meta.env.BASE_URL}Inventory_Logo.png`, window.location.origin).href;
     const body = invoice.lines.map((line, index) => {
       const quantity = Number(line.dispatchedQty);
       const price = line.unitPrice == null ? null : Number(line.unitPrice);

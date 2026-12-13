@@ -161,7 +161,7 @@ export function RmRequisitionsPage() {
   };
 
   const printReq = (req: Requisition) => {
-    const logo = new URL('/Inventory_Logo.png', window.location.origin).href;
+    const logo = new URL(`${import.meta.env.BASE_URL}Inventory_Logo.png`, window.location.origin).href;
     const total = req.lines.reduce((sum, line) => sum + Number(line.requestedQty) * Number(line.unitPrice || 0), 0);
     const status = req.status.replaceAll('_', ' ');
     printReport(`Requisition ${req.number}`, `

@@ -1,6 +1,9 @@
 // Safe migration adoption for an existing db-push installation. Never resets data.
 import { spawnSync } from 'node:child_process';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+dotenv.config({path:fileURLToPath(new URL(process.env.NODE_ENV==='production'?'../../.env.production':'../../.env.development',import.meta.url))});
 process.env.DATABASE_URL=process.env.MIGRATION_DATABASE_URL||process.env.DATABASE_URL;
 const client=new pg.Client({connectionString:process.env.DATABASE_URL});
 function cli(args,allowed=[0]){const result=spawnSync(process.execPath,['node_modules/prisma/build/index.js',...args],{encoding:'utf8',env:process.env});if(!allowed.includes(result.status)){process.stderr.write(result.stderr);process.stderr.write(result.stdout);throw new Error('Migration command failed; database was not reset.');}return result;}

@@ -31,7 +31,6 @@ out/
 .env.*
 # Keep example files
 !.env.example
-!.env.*.example
 
 # ===== LOGS =====
 logs/

@@ -10,6 +10,7 @@ services:
     restart: unless-stopped
     environment:
       SERVER_IP: ${SERVER_IP:?Set SERVER_IP in .env.production}
+      URL_PREFIX: ${URL_PREFIX:-}
     ports:
       - '80:80'
       - '443:443'
@@ -42,6 +43,8 @@ services:
         max-file: '5'
     pids_limit: 256
   frontend:
+    environment:
+      URL_PREFIX: ${URL_PREFIX:-}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
       interval: 10s
@@ -76,10 +79,11 @@ services:
     environment:
       NODE_ENV: production
       SESSION_COOKIE_SECURE: 'true'
+      URL_PREFIX: ${URL_PREFIX:-}
       PORT: 4000
       DATABASE_URL: postgresql://inventory_app:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}@db:5432/inventory?schema=public
       WEB_ORIGIN: https://${SERVER_IP:?Set SERVER_IP in .env.production}
-      PASSWORD_RESET_URL: https://${SERVER_IP:?Set SERVER_IP in .env.production}/reset-password
+      PASSWORD_RESET_URL: https://${SERVER_IP:?Set SERVER_IP in .env.production}${URL_PREFIX:-}/reset-password
       LOG_LEVEL: ${LOG_LEVEL:-info}
       LOG_FORMAT: ${LOG_FORMAT:-pretty}
       JWT_SECRET: ${JWT_SECRET:?Set a random JWT_SECRET of at least 32 characters}

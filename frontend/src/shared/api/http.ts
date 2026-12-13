@@ -1,5 +1,5 @@
 import { preparePendingStockRequest, finishPendingStockRequest } from './pendingStockRequests';
-const API_URL=import.meta.env.VITE_API_URL??"/api/v1";
+const API_URL=import.meta.env.VITE_API_URL??`${import.meta.env.BASE_URL}api/v1`;
 const keys={access:"inventory.accessToken",refresh:"inventory.refreshToken",organizationId:"inventory.organizationId",organizationName:"inventory.organizationName",organizationCode:"inventory.organizationCode"} as const;
 
 export class ApiError extends Error{

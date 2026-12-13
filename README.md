@@ -56,16 +56,22 @@ docker compose up -d --build
 
 ## Local development
 
+The API and Prisma load .env.development by default and .env.production when
+NODE_ENV=production. Vite uses the corresponding development or production mode.
+
 Use Node 22 and PostgreSQL 17. Install with npm ci in backend and frontend.
 The local Compose file connects to your existing host PostgreSQL database using
 host.docker.internal. It keeps the previous local account and database defaults.
-For other settings copy .env.local.example to .env.local.
+Keep development settings in the root .env.development file.
+The only configuration files are .env.development, .env.production, and the
+placeholder-only .env.example template. Copy the template when creating either
+environment and fill its values; real environment files remain ignored by Git.
 
 ```bash
-docker compose --env-file .env.local -f docker-compose.yml up -d --build
+docker compose --env-file .env.development -f docker-compose.yml up -d --build
 ```
 
-Omit --env-file if using defaults. A separate migrate service now applies tracked
+Always pass --env-file .env.development for local Compose. A separate migrate service now applies tracked
 migrations before the API starts. Production never uses prisma db push.
 Existing databases are adopted only when they match prisma/baseline.prisma.
 Unexpected drift stops migration and requires review; no reset is performed.
@@ -78,6 +84,26 @@ Use docker-compose.production.yml alone. The project remains inventory-productio
 and preserves inventory-production_inventory_pg and the Caddy volumes. PostgreSQL
 and the API have no published host ports. Caddy exposes 80/443 with internal HTTPS
 for SERVER_IP; a domain is optional. Each client must trust this Caddy root CA.
+
+Set the public path once in the environment file used by Compose:
+
+```dotenv
+URL_PREFIX=/feedtrack
+```
+
+Use the repository root `.env.development` for local development and Compose, and the server's
+`~/.config/inventory/.env.production` for production deployments. An empty value
+serves the app at `/`; a nonempty value must begin with `/` and have no trailing
+slash. For example, `URL_PREFIX=/feedtrack` serves
+`https://10.10.252.50/feedtrack/`. Caddy continues importing the external AIMS
+routes from `/etc/aims/proxy/*.caddy`.
+
+The frontend reads this setting when the container starts, so the same tested
+image works with any prefix. Recreate the services after changing it; no frontend
+image rebuild or GitHub variable is required. Vite also reads `URL_PREFIX` from the
+root `.env.development` (or `.env.production` for builds). Asset URLs, navigation, API calls, refresh cookies, password-reset
+links, and deployment probes all use this setting. Keep `WEB_ORIGIN` as the origin
+without a path. External readiness is `<URL_PREFIX>/api/v1/ready`.
 
 Production Compose separates the internal database network from the application
 network: only the API and migration job can reach PostgreSQL. The API retains
@@ -118,7 +144,7 @@ As musfiq on the server, from the project folder:
 mkdir -p ~/.config/inventory
 chmod 700 ~/.config/inventory
 # On a NEW server only, copy the template; preserve an existing server env file.
-cp .env.production.example ~/.config/inventory/.env.production
+cp .env.production ~/.config/inventory/.env.production
 chmod 600 ~/.config/inventory/.env.production
 nano ~/.config/inventory/.env.production
 bash scripts/prepare-production-env.sh
@@ -196,7 +222,7 @@ on the server, configure SSH access to the destination, then:
 
 ```bash
 bash scripts/install-backup-timer.sh
-nano ~/.config/inventory/backup.env
+nano ~/.config/inventory/.env.production
 sudo loginctl enable-linger musfiq
 systemctl --user enable --now inventory-backup.timer
 systemctl --user start inventory-backup.service
@@ -222,11 +248,11 @@ ledger or reservation inconsistency. It never targets production. A full recover
 also needs restoring Caddy data/env securely and verifying user access, business
 totals and HTTPS trust on a clean server. Rehearse and record the elapsed time.
 
-Configure an external monitor to check /api/v1/ready over verified HTTPS. Liveness
-is /api/v1/health. The administrator operations API exposes /operations/metrics,
+Configure an external monitor to check <URL_PREFIX>/api/v1/ready over verified HTTPS. Liveness
+is <URL_PREFIX>/api/v1/health. The administrator operations API exposes /operations/metrics,
 /operations/audit (cursor pagination), and /operations/reconciliation. Wire
 scripts/check-production-health.sh to your monitoring system with
-INVENTORY_READY_URL=https://YOUR_SERVER_IP/api/v1/ready; it checks backup freshness
+INVENTORY_READY_URL=https://YOUR_SERVER_IP<URL_PREFIX>/api/v1/ready; it checks backup freshness
 and disk usage. Alert routing and central log storage require operator setup.
 
 ## Rollback and credential rotation
@@ -328,7 +354,7 @@ Custom roles belong to one organization. Administrators can delegate only permis
 
 Feed areas include RM Procurement, RM Store, FM Store, Production, Recipes, Sales, Sales Approval, Master Setup, Suppliers & Customers, Weighbridge, and Reports. Grant Master Setup read and Suppliers & Customers read when an operational page needs those lookup lists. Approval actions continue to enforce document state and assigned-person rules. Feed Reports read permits Feed summary metrics and ledger reports. Agro reports and numeric metrics use organization-scoped ModuleReport records; Agro workflows and formulas are not assumed.
 
-From backend, run node --import dotenv/config scripts/migrate.mjs and npm run db:generate. Migration 202611270002_role_area_permissions seeds area permissions and preserves exceptional legacy membership grants in organization-owned roles. MembershipModuleAccess and UserPermissionOverride rows remain as historical data; runtime authorization uses assigned role permissions. The old default module-grant trigger is removed. Role permission changes take effect on the next authenticated API request without issuing a new token.
+From backend, run node scripts/migrate.mjs and npm run db:generate. Migration 202611270002_role_area_permissions seeds area permissions and preserves exceptional legacy membership grants in organization-owned roles. MembershipModuleAccess and UserPermissionOverride rows remain as historical data; runtime authorization uses assigned role permissions. The old default module-grant trigger is removed. Role permission changes take effect on the next authenticated API request without issuing a new token.
 
 GET/POST /api/v1/roles and PUT /api/v1/roles/:id manage roles. GET /api/v1/roles/permissions lists the catalog; POST creates a module area with a read/write pair. Role payloads contain name, description, and permissionIds. User creation and assignment updates accept roleId and organizationIds. Per-user modules and overrides payloads are rejected.
 

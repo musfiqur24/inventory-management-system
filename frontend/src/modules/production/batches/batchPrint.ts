@@ -30,7 +30,7 @@ const safe = (value: unknown) =>
   );
 
 export function printBatchReport(batch: Batch, products: Product[]) {
-  const logo = new URL("/Inventory_Logo.png", window.location.origin).href;
+  const logo = new URL(`${import.meta.env.BASE_URL}Inventory_Logo.png`, window.location.origin).href;
   const isUtility = (line: Line) =>
     line.category !== "RAW_MATERIAL" ||
     products.find((product) => product.id === line.productId)?.type ===

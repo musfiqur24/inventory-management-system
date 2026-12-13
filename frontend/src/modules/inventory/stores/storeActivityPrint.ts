@@ -26,7 +26,7 @@ export function printStoreActivityReport(
   const popup = window.open("", "_blank", "width=1180,height=820");
   if (!popup) return false;
   popup.opener=null;
-  const logo = new URL("/Inventory_Logo.png", window.location.origin).href;
+  const logo = new URL(`${import.meta.env.BASE_URL}Inventory_Logo.png`, window.location.origin).href;
   const body = rows.map((row, index) => `<tr>
     <td class="center">${index + 1}</td>
     <td><b>${safe(row.product?.name)}</b><small>${safe(row.product?.sku)}</small></td>

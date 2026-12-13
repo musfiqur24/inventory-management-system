@@ -1,5 +1,5 @@
 # Local app containers use your existing PostgreSQL installation.
-# Optional overrides: copy .env.local.example to .env.local and use --env-file .env.local.
+# Configuration: docker compose --env-file .env.development up -d --build
 services:
   migrate:
     build:
@@ -14,6 +14,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    environment:
+      URL_PREFIX: ${URL_PREFIX:-}
     restart: unless-stopped
     ports:
       - "127.0.0.1:5173:80"
@@ -29,6 +31,8 @@ services:
     environment:
       NODE_ENV: production
       SESSION_COOKIE_SECURE: "false"
+      URL_PREFIX: ${URL_PREFIX:-}
+      PASSWORD_RESET_URL: http://localhost:5173${URL_PREFIX:-}/reset-password
       REQUIRE_ADMIN_MFA: "false"
       PORT: 4000
       DATABASE_URL: ${LOCAL_DATABASE_URL:-postgresql://postgres:1234@host.docker.internal:5432/inventory?schema=public}

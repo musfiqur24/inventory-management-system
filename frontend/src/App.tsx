@@ -220,6 +220,6 @@ function Shell() {
 
 export default function App() {
   return (
-    <BrowserRouter><AppToaster /><AuthProvider><Suspense fallback={<SessionSkeleton/>}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/*" element={<Shell />} /></Routes></Suspense></AuthProvider></BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}><AppToaster /><AuthProvider><Suspense fallback={<SessionSkeleton/>}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/reset-password" element={<ResetPasswordPage />} /><Route path="/*" element={<Shell />} /></Routes></Suspense></AuthProvider></BrowserRouter>
   );
 }

@@ -12,6 +12,7 @@ printf '%s\n' "$*" >> "$TRACE"
 case "$*" in
   *'ps --status running -q db'*) [[ "${RUNNING_DB:-0}" != 1 ]] || printf 'existing-db' ;;
   *'exec -T caddy printenv SERVER_IP'*) printf '10.10.252.50' ;;
+  *'exec -T caddy printenv URL_PREFIX'*) printf '%s' "${URL_PREFIX:-}" ;;
   *'exec -T caddy cat '*) [[ "${FAIL_CERT:-0}" != 1 ]] || exit 1; printf 'mock-root-certificate' ;;
   *'build backend frontend'*) [[ "${FAIL_BUILD:-0}" != 1 ]] ;;
   *'exec -T db pg_dump'*) [[ "${FAIL_BACKUP:-0}" != 1 ]] || exit 1; printf 'mock-database-dump' ;;
@@ -44,8 +45,8 @@ update_line=$(grep -n 'up -d --no-deps --force-recreate.*backend frontend' "$TRA
 (( build_line < backup_line && backup_line < update_line ))
 grep -q 'https-health-check' "$TRACE"
 grep -q -- '--cacert' "$TRACE"
-grep -q 'https://10.10.252.50/api/v1/ready' "$TRACE"
-grep -q 'https://10.10.252.50/' "$TRACE"
+grep -Fq "https://10.10.252.50${URL_PREFIX:-}/api/v1/ready" "$TRACE"
+grep -Fq "https://10.10.252.50${URL_PREFIX:-}/" "$TRACE"
 ! grep -Eq -- '--insecure|(^| )-k( |$)' "$TRACE"
 [[ -s "$PRODUCTION_STATE_DIR/caddy-root.crt" ]]
 ! grep -Eq 'down|prune|--volumes|--accept-data-loss' "$TRACE"

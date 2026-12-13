@@ -14,7 +14,7 @@ export const authRouter=Router();
 const hash=(value:string)=>crypto.createHash('sha256').update(value).digest('hex');
 const refreshExpiry=()=>new Date(Date.now()+86400000*env.REFRESH_TOKEN_DAYS);
 const cookieName='inventory_refresh';
-const cookieOptions={httpOnly:true,secure:env.SESSION_COOKIE_SECURE,sameSite:'strict' as const,path:'/api/v1/auth'};
+const cookieOptions={httpOnly:true,secure:env.SESSION_COOKIE_SECURE,sameSite:'strict' as const,path:`${env.URL_PREFIX}/api/v1/auth`};
 function readRefresh(req:Request){return req.headers.cookie?.split(';').map(p=>p.trim()).find(p=>p.startsWith(cookieName+'='))?.slice(cookieName.length+1);}
 function setRefresh(res:Response,token:string){res.cookie(cookieName,token,{...cookieOptions,maxAge:86400000*env.REFRESH_TOKEN_DAYS});}
 function clearRefresh(res:Response){res.clearCookie(cookieName,cookieOptions);}

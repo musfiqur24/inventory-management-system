@@ -95,7 +95,7 @@ export function Sidebar({ groups, mobileOpen, onClose }: SidebarProps) {
         {/* Brand */}
         <div className="flex items-center justify-between p-[18px_18px_0] shrink-0 [&_a]:flex [&_a]:items-center [&_a]:gap-3 [&_a]:text-[#fff] [&_a]:no-underline">
           <Link to="/" onClick={onClose}>
-            <div className="size-14 shrink-0"><img src="/Inventory_Logo.png" alt="Feed Track" className="size-full object-contain" /></div>
+            <div className="size-14 shrink-0"><img src={`${import.meta.env.BASE_URL}Inventory_Logo.png`} alt="Feed Track" className="size-full object-contain" /></div>
             <div className="[:where(&_strong)]:block [:where(&_strong)]:[font-family:'Outfit',_sans-serif] [:where(&_strong)]:text-[15px] [:where(&_strong)]:font-bold [:where(&_strong)]:text-[#fff] [:where(&_strong)]:leading-[1.2] [:where(&_small)]:block [:where(&_small)]:text-[10.5px] [:where(&_small)]:text-[rgba(255,255,255,0.45)] [:where(&_small)]:mt-0.25">
               <strong>FeedTrack</strong>
               <small>Production Inventory</small>

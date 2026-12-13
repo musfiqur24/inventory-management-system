@@ -70,6 +70,12 @@ if [[ -z "$running_db" ]]; then make_backup; fi
 "${compose[@]}" up -d --no-deps --force-recreate --wait --wait-timeout 90 caddy
 server_ip="$("${compose[@]}" exec -T caddy printenv SERVER_IP)"
 server_ip="${server_ip//$'\r'/}"
+url_prefix="$("${compose[@]}" exec -T caddy printenv URL_PREFIX)"
+url_prefix="${url_prefix//$'\r'/}"
+if [[ ! "$url_prefix" =~ ^(/[a-zA-Z0-9_-]+)*$ ]]; then
+  echo 'URL_PREFIX must be empty or a path without a trailing slash.' >&2
+  exit 1
+fi
 if [[ ! "$server_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo 'SERVER_IP must be an IPv4 address without a scheme, port, or spaces.' >&2
   exit 1
@@ -78,7 +84,7 @@ fi
 root_cert="$state_dir/caddy-root.crt"
 "${compose[@]}" exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > "$root_cert.partial"
 mv -- "$root_cert.partial" "$root_cert"
-for endpoint in /api/v1/ready /; do
+for endpoint in "$url_prefix/api/v1/ready" "$url_prefix/"; do
   curl --fail --silent --show-error --connect-timeout 5 --max-time 20 --retry 5 --retry-delay 3 --retry-connrefused \
     --noproxy '*' --cacert "$root_cert" \
     --connect-to "$server_ip:443:127.0.0.1:443" "https://$server_ip$endpoint" >/dev/null
