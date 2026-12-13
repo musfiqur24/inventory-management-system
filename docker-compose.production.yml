@@ -1,6 +1,9 @@
 name: inventory-production
 services:
   caddy:
+    networks:
+      - default
+      - aims-proxy
     build:
       context: ./deploy/caddy
     image: ${INVENTORY_CADDY_IMAGE:-inventory-production/caddy:local}
@@ -12,6 +15,7 @@ services:
       - '443:443'
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /etc/aims/proxy:/etc/caddy/aims:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -166,3 +170,6 @@ networks:
   default: {}
   database:
     internal: true
+  aims-proxy:
+    external: true
+    name: aims_proxy

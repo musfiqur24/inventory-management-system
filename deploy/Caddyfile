@@ -8,6 +8,10 @@ https://{$SERVER_IP} {
 	tls internal
 	encode zstd gzip
 
+	# AIMS supplies its route on the shared production server.
+	# A glob permits isolated CI checks without the external route file.
+	import /etc/caddy/aims/*.caddy
+
 	handle /api/* {
 		reverse_proxy backend:4000
 	}
