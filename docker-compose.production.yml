@@ -43,6 +43,10 @@ services:
         max-file: '5'
     pids_limit: 256
   frontend:
+    networks:
+      default:
+        aliases:
+          - inventory-web
     environment:
       URL_PREFIX: ${URL_PREFIX:-}
     healthcheck:
@@ -69,8 +73,10 @@ services:
     image: ${INVENTORY_FRONTEND_IMAGE:-inventory-production/frontend:local}
   backend:
     networks:
-      - default
-      - database
+      default:
+        aliases:
+          - inventory-api
+      database: {}
     stop_grace_period: 30s
     build:
       context: ./backend

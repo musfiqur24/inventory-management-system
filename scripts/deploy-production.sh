@@ -85,6 +85,7 @@ root_cert="$state_dir/caddy-root.crt"
 "${compose[@]}" exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > "$root_cert.partial"
 mv -- "$root_cert.partial" "$root_cert"
 for endpoint in "$url_prefix/api/v1/ready" "$url_prefix/"; do
+  printf 'Checking production endpoint: %s\n' "$endpoint"
   curl --fail --silent --show-error --connect-timeout 5 --max-time 20 --retry 5 --retry-delay 3 --retry-connrefused \
     --noproxy '*' --cacert "$root_cert" \
     --connect-to "$server_ip:443:127.0.0.1:443" "https://$server_ip$endpoint" >/dev/null

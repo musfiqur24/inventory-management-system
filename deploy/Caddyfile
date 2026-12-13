@@ -17,11 +17,11 @@ https://{$SERVER_IP} {
 
 	handle_path {$URL_PREFIX}/api/* {
 		rewrite * /api{uri}
-		reverse_proxy backend:4000
+		reverse_proxy inventory-api:4000
 	}
 
 	handle_path {$URL_PREFIX}/* {
-		reverse_proxy frontend:80
+		reverse_proxy inventory-web:80
 	}
 
 	handle {

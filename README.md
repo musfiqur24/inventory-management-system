@@ -98,6 +98,10 @@ slash. For example, `URL_PREFIX=/feedtrack` serves
 `https://10.10.252.50/feedtrack/`. Caddy continues importing the external AIMS
 routes from `/etc/aims/proxy/*.caddy`.
 
+The Inventory proxy targets `inventory-api:4000` and `inventory-web:80`, which
+are aliases on its private application network. This avoids resolving another
+project's generic `backend` or `frontend` hostname on the shared AIMS network.
+
 The frontend reads this setting when the container starts, so the same tested
 image works with any prefix. Recreate the services after changing it; no frontend
 image rebuild or GitHub variable is required. Vite also reads `URL_PREFIX` from the

@@ -6,7 +6,7 @@ const image={backend:process.env.SMOKE_BACKEND_IMAGE||'inventory-audit-backend:c
 function run(args){const r=spawnSync('docker',args,{encoding:'utf8',timeout:120000});if(r.status!==0)throw Error(r.stderr||r.stdout);return r.stdout.trim();}
 const pause=()=>new Promise(r=>setTimeout(r,300));
 async function retry(task){let error;for(let i=0;i<100;i++){try{return await task();}catch(cause){error=cause;await pause();}}throw error;}
-function start(alias,args){const name=network+'-'+alias;names.push(name);run(['run','-d','--rm','--name',name,'--network',network,'--network-alias',alias,...args]);return name;}
+function start(alias,args){const name=network+'-'+alias;names.push(name);const upstreamAlias=alias==='backend'?'inventory-api':alias==='frontend'?'inventory-web':null;run(['run','-d','--rm','--name',name,'--network',network,'--network-alias',alias,...(upstreamAlias?['--network-alias',upstreamAlias]:[]),...args]);return name;}
 function request(port,ca,url,method='GET',body,headers={}){return new Promise((resolve,reject)=>{const req=https.request({hostname:'127.0.0.1',port,path:urlPrefix+url,ca,method,agent:false,headers:{Host:'127.0.0.1',Origin:'https://127.0.0.1','Content-Type':'application/json',...headers}},res=>{let text='';res.on('data',b=>text+=b);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,text}));});req.setTimeout(10000,()=>req.destroy(Error('Request timeout')));req.on('error',reject);req.end(body===undefined?undefined:JSON.stringify(body));});}
 (async()=>{try{
  run(['network','create',network]);
